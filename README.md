@@ -4,10 +4,12 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?style=for-the-badge&logo=pandas&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Charts-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-Portfolio-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
 
 Aplicação web em Python e Streamlit para organizar rotinas de estudo, acompanhar metas semanais, gerenciar revisões espaçadas e gerar bases estruturadas prontas para análise no **Power BI**, **Excel** e **Python**.
 
-🔗 **Acesse online:** [Planejador de Estudos Pro (Streamlit Cloud)](https://planejador-estudos-pro.streamlit.app/)
+🌐 **Página do Projeto (Portfólio):** [planejador-estudos-pro.pages.dev](https://planejador-estudos-pro.pages.dev)  
+🚀 **Aplicativo em Tela Cheia:** [planejador-estudos-pro.streamlit.app](https://planejador-estudos-pro.streamlit.app/)
 
 ---
 
@@ -40,7 +42,7 @@ Na versão online, cada visitante recebe uma **sessão isolada e privada** em me
 * **Pandas** (tratamento, validação e agregação de dados)
 * **Plotly Express** (visualização interativa de KPIs)
 * **OpenPyXL** (exportação e importação de planilhas `.xlsx`)
-* **HTML / CSS / JavaScript** (componente de cronômetro com `localStorage`)
+* **HTML / CSS / JavaScript** (cronômetro com `localStorage` e página de portfólio no Cloudflare Pages)
 
 ---
 
@@ -49,6 +51,8 @@ Na versão online, cada visitante recebe uma **sessão isolada e privada** em me
 ```text
 planejador-estudos-pro/
 ├── app.py              # Código principal da aplicação Streamlit
+├── docs/
+│   └── index.html      # Página de portfólio estática (Cloudflare Pages)
 ├── requirements.txt    # Dependências do projeto
 ├── .gitignore          # Arquivos ignorados pelo Git (.venv, CSVs locais, cache)
 └── README.md           # Documentação do projeto

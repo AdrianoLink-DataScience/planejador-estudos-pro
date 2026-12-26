@@ -1,6 +1,6 @@
 # 📚 Planejador & Gerenciador de Estudos Pro
 
-![Banner Planejador de Estudos Pro](docs/banner.jpeg)
+![Banner Planejador de Estudos Pro](docs/banner.jpg)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)

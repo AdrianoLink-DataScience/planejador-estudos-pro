@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planejador & Gerenciador de Estudos Pro | Adriano Link</title>
+  <meta
+    name="description"
+    content="Aplicação em Python e Streamlit para organizar rotinas de estudo com Pomodoro persistente, revisão espaçada, KPIs em Plotly e exportação pronta para Power BI e Excel."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-card-hover: #172033;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-accent: rgba(99, 102, 241, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-indigo: #6366f1;
+      --accent-indigo-light: #818cf8;
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --max-width: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.1), transparent 30%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navegação */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 17, 32, 0.78);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-emerald));
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-indigo), #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.32);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 64px;
+      text-align: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 820px;
+      margin: 0 auto 20px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, #a5b4fc, #38bdf8, #34d399);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 34px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+
+    .stack-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .stack-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Seções */
+    section {
+      padding: 56px 0;
+    }
+
+    .section-head {
+      margin-bottom: 34px;
+    }
+
+    .section-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-indigo-light);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--text-secondary);
+      max-width: 660px;
+    }
+
+    /* Grid de funcionalidades */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Prévia interativa */
+    .preview-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .window-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .window-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #334155;
+    }
+
+    .window-dots span:nth-child(1) { background: #ef4444; }
+    .window-dots span:nth-child(2) { background: #f59e0b; }
+    .window-dots span:nth-child(3) { background: #10b981; }
+
+    .preview-url {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .preview-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 680px;
+      background: #0e1117;
+    }
+
+    .preview-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .preview-note {
+      padding: 12px 18px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      background: #0f172a;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Engenharia e privacidade */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .arch-item {
+      background: rgba(17, 24, 39, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .arch-item strong {
+      display: block;
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .arch-item p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Rodapé */
+    footer {
+      margin-top: 40px;
+      border-top: 1px solid var(--border-subtle);
+      padding: 36px 0 48px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding: 56px 0 40px;
+      }
+      .preview-frame-wrap {
+        height: 540px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-badge">📚</span>
+        <span>Planejador de Estudos Pro</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#preview">Testar Online</a>
+        <a href="#arquitetura">Arquitetura</a>
+      </nav>
+
+      <a
+        href="https://planejador-estudos-pro.streamlit.app/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary btn-sm"
+      >
+        Abrir App ↗
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          Disponível online • Sessão isolada por visitante
+        </div>
+
+        <h1>
+          Gestão de estudos com <span>dados prontos para BI</span>
+        </h1>
+
+        <p>
+          Aplicação web em Python e Streamlit que une Pomodoro persistente, revisão espaçada,
+          metas semanais e indicadores em Plotly — gerando bases estruturadas para Power BI, Excel e Python.
+        </p>
+
+        <div class="hero-actions">
+          <a
+            href="https://planejador-estudos-pro.streamlit.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            🚀 Acessar Aplicativo
+          </a>
+          <a
+            href="https://github.com/AdrianoLink-DataScience/planejador-estudos-pro"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            💻 Código no GitHub
+          </a>
+        </div>
+
+        <div class="stack-list">
+          <span class="stack-tag">Python 3.12</span>
+          <span class="stack-tag">Streamlit</span>
+          <span class="stack-tag">Pandas</span>
+          <span class="stack-tag">Plotly Express</span>
+          <span class="stack-tag">OpenPyXL</span>
+          <span class="stack-tag">HTML/JS localStorage</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Funcionalidades -->
+    <section id="funcionalidades">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">O que o sistema entrega</span>
+          <h2>Principais funcionalidades</h2>
+          <p>
+            Projetado para transformar horas líquidas de estudo em métricas reais de consistência e desempenho.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card">
+            <div class="card-icon">⏱️</div>
+            <h3>Cronômetro & Pomodoro Persistente</h3>
+            <p>
+              Modos Livre, Pomodoro 25m, Bloco 50m e Pausa 5m com estado salvo no
+              <code>localStorage</code> do navegador — a contagem continua mesmo ao trocar de aba.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🧠</div>
+            <h3>Revisão Espaçada Automática</h3>
+            <p>
+              Agendamento de revisões em +1, +7, +15 ou +30 dias com painel de alertas para itens
+              programados para hoje ou em atraso.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🔥</div>
+            <h3>Ofensiva e Metas Semanais</h3>
+            <p>
+              Cálculo automático de streak (dias consecutivos), horas do dia e barras de progresso
+              por disciplina ajustadas ao fuso horário de Brasília.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">✨</div>
+            <h3>Central de Mídia & Prompts IA</h3>
+            <p>
+              Atalhos rápidos por matéria para NotebookLM, Google Colab e YouTube, player integrado
+              na tela e gerador de prompts para revisão ativa.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">📊</div>
+            <h3>Painel de Indicadores (KPIs)</h3>
+            <p>
+              Gráficos interativos em Plotly exibindo distribuição de horas por disciplina,
+              modalidades de estudo, foco médio e evolução diária.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🗂️</div>
+            <h3>Editor Interativo & Backup BI</h3>
+            <p>
+              Edição direta das sessões com recálculo automático de horas e taxa de acerto, além de
+              exportação e restauração em <code>.xlsx</code> e <code>.csv</code>.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prévia interativa -->
+    <section id="preview">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Demonstração ao vivo</span>
+          <h2>Teste direto no navegador</h2>
+          <p>
+            Abra a barra lateral dentro do app e clique em <strong>🧪 Carregar Dados Demo</strong>
+            para explorar gráficos, metas e alertas preenchidos em segundos.
+          </p>
+        </div>
+
+        <div class="preview-shell">
+          <div class="preview-bar">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="preview-url">planejador-estudos-pro.streamlit.app</div>
+            <a
+              href="https://planejador-estudos-pro.streamlit.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary btn-sm"
+            >
+              Tela Cheia ↗
+            </a>
+          </div>
+
+          <div class="preview-frame-wrap">
+            <iframe
+              src="https://planejador-estudos-pro.streamlit.app/?embed=true"
+              title="Prévia interativa do Planejador & Gerenciador de Estudos Pro"
+              loading="lazy"
+            ></iframe>
+          </div>
+
+          <div class="preview-note">
+            <span>Se o servidor gratuito estiver em hibernação, o primeiro carregamento leva alguns segundos.</span>
+            <a
+              href="https://planejador-estudos-pro.streamlit.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: #818cf8; font-weight: 600;"
+            >
+              Abrir em nova aba →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Arquitetura e privacidade -->
+    <section id="arquitetura">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Decisões de Engenharia</span>
+          <h2>Privacidade, resiliência e integridade de dados</h2>
+          <p>
+            Refatorado para rodar na nuvem atendendo múltiplos visitantes simultâneos sem vazamento
+            de dados nem quebras de interface.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-item">
+            <strong>🔒 Sessões 100% Isoladas</strong>
+            <p>
+              Cada visitante opera em memória própria (<code>st.session_state</code>). Ninguém vê ou
+              sobrescreve os registros de outro usuário.
+            </p>
+          </div>
+          <div class="arch-item">
+            <strong>🕒 Fuso Horário de Brasília</strong>
+            <p>
+              Uso de <code>ZoneInfo("America/Sao_Paulo")</code> com fallback seguro, evitando virada
+              antecipada de data às 21h em servidores UTC.
+            </p>
+          </div>
+          <div class="arch-item">
+            <strong>🛡️ Sanitização e Recálculo</strong>
+            <p>
+              Validação automática de URLs, geração de IDs únicos via <code>uuid</code> e recálculo
+              de colunas derivadas após edições na tabela.
+            </p>
+          </div>
+          <div class="arch-item">
+            <strong>💾 Backup Portátil (.xlsx / .csv)</strong>
+            <p>
+              Sem criação de arquivos ocultos no disco do usuário: o histórico é exportado em
+              memória e restaurado quando desejado.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        Desenvolvido por <strong>Adriano Link</strong> • Data Science &amp; Analytics
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/AdrianoLink-DataScience" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/AdrianoLink-DataScience/planejador-estudos-pro" target="_blank" rel="noopener noreferrer">Repositório</a>
+        <a href="https://planejador-estudos-pro.streamlit.app/" target="_blank" rel="noopener noreferrer">App Online</a>
+        <a href="https://linktr.ee/AdrianoLink" target="_blank" rel="noopener noreferrer">Linktree</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

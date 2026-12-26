@@ -1,5 +1,7 @@
 # 📚 Planejador & Gerenciador de Estudos Pro
 
+![Banner Planejador de Estudos Pro](docs/banner.jpeg)
+
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.50%2B-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?style=for-the-badge&logo=pandas&logoColor=white)
@@ -52,7 +54,9 @@ Na versão online, cada visitante recebe uma **sessão isolada e privada** em me
 planejador-estudos-pro/
 ├── app.py              # Código principal da aplicação Streamlit
 ├── docs/
-│   └── index.html      # Página de portfólio estática (Cloudflare Pages)
+│   ├── index.html      # Página de portfólio estática (Cloudflare Pages)
+│   ├── banner.gif      # Banner animado exibido no portfólio
+│   └── banner.jpeg     # Banner estático para o README e prévia Open Graph
 ├── requirements.txt    # Dependências do projeto
 ├── .gitignore          # Arquivos ignorados pelo Git (.venv, CSVs locais, cache)
 └── README.md           # Documentação do projeto

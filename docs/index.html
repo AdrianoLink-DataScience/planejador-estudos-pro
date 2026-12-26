@@ -8,6 +8,15 @@
     name="description"
     content="Aplicação em Python e Streamlit para organizar rotinas de estudo com Pomodoro persistente, revisão espaçada, KPIs em Plotly e exportação pronta para Power BI e Excel."
   />
+  <meta property="og:title" content="Planejador & Gerenciador de Estudos Pro" />
+  <meta
+    property="og:description"
+    content="Aplicação em Python e Streamlit com Pomodoro persistente, revisão espaçada e KPIs prontos para BI."
+  />
+  <meta property="og:image" content="https://planejador-estudos-pro.pages.dev/banner.jpeg" />
+  <meta property="og:url" content="https://planejador-estudos-pro.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -231,6 +240,21 @@
       border: 1px solid var(--border-subtle);
       padding: 6px 12px;
       border-radius: 999px;
+    }
+
+    .hero-banner {
+      margin: 40px auto 0;
+      max-width: 880px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
     }
 
     /* Seções */
@@ -516,6 +540,13 @@
           <span class="stack-tag">Plotly Express</span>
           <span class="stack-tag">OpenPyXL</span>
           <span class="stack-tag">HTML/JS localStorage</span>
+        </div>
+
+        <div class="hero-banner">
+          <img
+            src="banner.gif"
+            alt="Animação de apresentação do Planejador de Estudos Pro"
+          />
         </div>
       </div>
     </section>

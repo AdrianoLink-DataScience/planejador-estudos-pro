@@ -750,13 +750,20 @@ with st.sidebar:
         "Para continuar outro dia, exporte o arquivo `.xlsx` na Aba 4 e importe aqui."
     )
 
-    col_demo1, col_demo2 = st.columns(2)
-    if col_demo1.button("🧪 Dados Demo", width="stretch", help="Carrega sessões e metas de exemplo para testar o app"):
+    if st.button(
+        "🧪 Carregar Dados Demo",
+        width="stretch",
+        help="Carrega sessões e metas de exemplo para testar o app",
+    ):
         gerar_dados_exemplo()
         st.toast("Dados de exemplo carregados!")
         st.rerun()
 
-    if col_demo2.button("🗑️ Limpar Tudo", width="stretch", help="Zera metas e sessões da sessão atual"):
+    if st.button(
+        "🗑️ Limpar Sessão",
+        width="stretch",
+        help="Zera metas e sessões da sessão atual",
+    ):
         st.session_state["df_sessoes"] = criar_df_sessoes_vazio()
         st.session_state["df_metas"] = criar_df_metas_vazio()
         st.toast("Sessão limpa!")
@@ -902,7 +909,7 @@ with tab_registro:
                 if not tem_link:
                     st.info("Cadastre links na aba **🎯 Planejamento** para ver botões rápidos aqui.")
             else:
-                st.info("Cadastre suas matérias na aba **🎯 Planejamento** ou clique em **🧪 Dados Demo** na barra lateral.")
+                st.info("Cadastre suas matérias na aba **🎯 Planejamento** ou clique em **🧪 Carregar Dados Demo** na barra lateral.")
 
             st.divider()
             p1, p2, p3 = st.columns(3)
@@ -1194,7 +1201,7 @@ with tab_dashboard:
     st.subheader("📊 Painel de Indicadores de Desempenho")
 
     if df_sessoes.empty:
-        st.info("Registre uma sessão na Aba 1 ou clique em **🧪 Dados Demo** na barra lateral para ver os gráficos.")
+        st.info("Registre uma sessão na Aba 1 ou clique em **🧪 Carregar Dados Demo** na barra lateral para ver os gráficos.")
     else:
         total_horas = float(df_sessoes["Tempo_Horas"].sum())
         total_questoes = int(df_sessoes["Questoes_Feitas"].sum())

@@ -7,6 +7,7 @@
 ![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?style=for-the-badge&logo=pandas&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Charts-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
 ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-Portfolio-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
 
 Aplicação web em Python e Streamlit para organizar rotinas de estudo, acompanhar metas semanais, gerenciar revisões espaçadas e gerar bases estruturadas prontas para análise no **Power BI**, **Excel** e **Python**.
 
@@ -56,8 +57,9 @@ planejador-estudos-pro/
 ├── docs/
 │   ├── index.html      # Página de portfólio estática (Cloudflare Pages)
 │   ├── banner.gif      # Banner animado exibido no portfólio
-│   └── banner.jpeg     # Banner estático para o README e prévia Open Graph
+│   └── banner.jpg      # Banner estático para o README e prévia Open Graph
 ├── requirements.txt    # Dependências do projeto
+├── LICENSE             # Licença MIT
 ├── .gitignore          # Arquivos ignorados pelo Git (.venv, CSVs locais, cache)
 └── README.md           # Documentação do projeto
 ```
@@ -74,11 +76,18 @@ cd planejador-estudos-pro
 
 ### 2. Crie e ative o ambiente virtual
 
-**Windows (PowerShell):**
+**Windows (Prompt de Comando / CMD):**
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+**Windows (PowerShell / Terminal do VS Code):**
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
+> *Se o PowerShell bloquear a execução do script, rode `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` uma única vez e tente ativar novamente.*
 
 **Linux / macOS:**
 ```bash
@@ -105,6 +114,12 @@ Ao rodar o aplicativo na sua máquina, ele opera de forma isolada e sem deixar r
 * **Cronômetro no navegador:** o estado do cronômetro é salvo no `localStorage` do seu navegador para manter a contagem ativa ao alternar entre abas.
 * **Sem envio de dados:** nenhuma informação de estudo é enviada para servidores externos. O único tráfego externo acontece para carregar as fontes do cronômetro (Google Fonts) ou reproduzir vídeos caso você cole um link do YouTube.
 * **Desinstalação limpa:** para remover completamente o projeto e as dependências isoladas, basta apagar a pasta clonada.
+
+---
+
+## 📄 Licença
+
+Este projeto está sob a licença **MIT**. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
 
 ---
 

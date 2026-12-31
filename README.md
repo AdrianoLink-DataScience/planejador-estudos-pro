@@ -9,7 +9,7 @@
 ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-Portfolio-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
 
-Aplicação web em Python e Streamlit para organizar rotinas de estudo, acompanhar metas semanais, gerenciar revisões espaçadas e gerar bases estruturadas prontas para análise no **Power BI**, **Excel** e **Python**.
+Aplicação web em Python e Streamlit para organizar rotinas de estudo, acompanhar metas semanais, gerenciar revisões espaçadas, manter um **Caderno de Erros** para revisão ativa e gerar bases estruturadas prontas para análise no **Power BI**, **Excel** e **Python**.
 
 🌐 **Página do Projeto (Portfólio):** [planejador-estudos-pro.pages.dev](https://planejador-estudos-pro.pages.dev)  
 🚀 **Aplicativo em Tela Cheia:** [planejador-estudos-pro.streamlit.app](https://planejador-estudos-pro.streamlit.app/)
@@ -20,11 +20,12 @@ Aplicação web em Python e Streamlit para organizar rotinas de estudo, acompanh
 
 * **⏱️ Cronômetro & Pomodoro Persistente:** modos Livre, Pomodoro 25m, Bloco 50m e Pausa 5m com estado salvo no `localStorage` do navegador (o relógio não zera ao trocar de aba ou registrar sessões).
 * **🧠 Revisão Espaçada (Curva do Esquecimento):** agendamento automático (+1, +7, +15 ou +30 dias) com painel de alertas para revisões do dia ou em atraso.
+* **❌ Caderno de Erros & Revisão Ativa:** registro de erros por disciplina, assunto e causa (falta de base, desatenção, pegadinha da banca etc.), com filtros rápidos, cartões expansíveis estilo flashcard e controle de status (`Pendente` / `Dominado`).
 * **🔥 Gamificação e Métricas em Tempo Real:** cálculo de ofensiva (*streak* de dias consecutivos), horas estudadas hoje e progresso semanal ajustado para o fuso horário de Brasília (`America/Sao_Paulo`).
 * **✨ Central de Mídia & IA:** atalhos por disciplina para **NotebookLM**, **Google Colab** e **YouTube**, player de videoaula integrado na tela e gerador rápido de prompts para estudo ativo.
 * **🎯 Planejamento e Metas Semanais:** cadastro de disciplinas por prioridade, links padrão e barras de progresso comparando o planejado com o realizado na semana atual.
-* **📊 Painel de Indicadores (KPIs):** gráficos interativos em Plotly mostrando distribuição de horas por disciplina, proporção por modalidade de estudo e consistência diária.
-* **🗂️ Editor de Dados & Exportação para BI:** edição direta da tabela de sessões com recálculo automático de horas, taxa de acerto e calendário, além de exportação em `.csv` e `.xlsx` consolidado.
+* **📊 Painel de Indicadores (KPIs):** gráficos interativos em Plotly mostrando distribuição de horas por disciplina, proporção por modalidade de estudo, consistência diária e ranking de causas de erro.
+* **🗂️ Editor de Dados & Exportação para BI:** edição direta da tabela de sessões com recálculo automático de horas, taxa de acerto e calendário, além de exportação em `.csv` e `.xlsx` consolidado (Sessões, Metas e Caderno de Erros).
 
 ---
 
@@ -33,7 +34,7 @@ Aplicação web em Python e Streamlit para organizar rotinas de estudo, acompanh
 Na versão online, cada visitante recebe uma **sessão isolada e privada** em memória (`st.session_state`).
 
 1. Abra a barra lateral (**⚙️ Workspace & Backup**).
-2. Clique em **🧪 Carregar Dados Demo** para preencher o app com metas, sessões, revisões e gráficos de exemplo.
+2. Clique em **🧪 Carregar Dados Demo** para preencher o app com metas, sessões, revisões, caderno de erros e gráficos de exemplo.
 3. Para guardar seu histórico real e continuar em outro dia, baixe o **Backup Consolidado (`.xlsx`)** na aba **🗂️ Editor de Dados & Exportação** e importe-o novamente pela barra lateral.
 
 ---
@@ -53,15 +54,18 @@ Na versão online, cada visitante recebe uma **sessão isolada e privada** em me
 
 ```text
 planejador-estudos-pro/
-├── app.py              # Código principal da aplicação Streamlit
+├── app.py                  # Código principal da aplicação Streamlit
+├── src/
+│   ├── __init__.py         # Inicialização do pacote de módulos
+│   └── caderno_erros.py    # Módulo do Caderno de Erros e revisão ativa
 ├── docs/
-│   ├── index.html      # Página de portfólio estática (Cloudflare Pages)
-│   ├── banner.gif      # Banner animado exibido no portfólio
-│   └── banner.jpg      # Banner estático para o README e prévia Open Graph
-├── requirements.txt    # Dependências do projeto
-├── LICENSE             # Licença MIT
-├── .gitignore          # Arquivos ignorados pelo Git (.venv, CSVs locais, cache)
-└── README.md           # Documentação do projeto
+│   ├── index.html          # Página de portfólio estática (Cloudflare Pages)
+│   ├── banner.gif          # Banner animado exibido no portfólio
+│   └── banner.jpg          # Banner estático para o README e prévia Open Graph
+├── requirements.txt        # Dependências do projeto
+├── LICENSE                 # Licença MIT
+├── .gitignore              # Arquivos ignorados pelo Git (.venv, CSVs locais, cache)
+└── README.md               # Documentação do projeto
 ```
 
 ---
@@ -110,7 +114,7 @@ O aplicativo abrirá automaticamente em `http://localhost:8501`.
 Ao rodar o aplicativo na sua máquina, ele opera de forma isolada e sem deixar rastros no sistema:
 
 * **Sem instalação permanente:** não altera configurações do sistema operacional nem cria processos em segundo plano. O servidor local (`localhost:8501`) só funciona enquanto o terminal estiver aberto.
-* **Armazenamento em memória:** sessões e metas ficam apenas na memória RAM durante a execução. O app não grava arquivos `.csv` ou `.xlsx` automaticamente no disco; isso só ocorre quando você clica para exportar um backup.
+* **Armazenamento em memória:** sessões, metas e registros de erro ficam apenas na memória RAM durante a execução. O app não grava arquivos `.csv` ou `.xlsx` automaticamente no disco; isso só ocorre quando você clica para exportar um backup.
 * **Cronômetro no navegador:** o estado do cronômetro é salvo no `localStorage` do seu navegador para manter a contagem ativa ao alternar entre abas.
 * **Sem envio de dados:** nenhuma informação de estudo é enviada para servidores externos. O único tráfego externo acontece para carregar as fontes do cronômetro (Google Fonts) ou reproduzir vídeos caso você cole um link do YouTube.
 * **Desinstalação limpa:** para remover completamente o projeto e as dependências isoladas, basta apagar a pasta clonada.

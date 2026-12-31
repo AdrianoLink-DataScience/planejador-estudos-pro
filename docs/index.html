@@ -6,14 +6,14 @@
   <title>Planejador & Gerenciador de Estudos Pro | Adriano Link</title>
   <meta
     name="description"
-    content="Aplicação em Python e Streamlit para organizar rotinas de estudo com Pomodoro persistente, revisão espaçada, KPIs em Plotly e exportação pronta para Power BI e Excel."
+    content="Aplicação em Python e Streamlit para organizar rotinas de estudo com Pomodoro persistente, revisão espaçada, Caderno de Erros, KPIs em Plotly e exportação pronta para Power BI e Excel."
   />
   <meta property="og:title" content="Planejador & Gerenciador de Estudos Pro" />
   <meta
     property="og:description"
-    content="Aplicação em Python e Streamlit com Pomodoro persistente, revisão espaçada e KPIs prontos para BI."
+    content="Aplicação em Python e Streamlit com Pomodoro persistente, revisão espaçada, Caderno de Erros e KPIs prontos para BI."
   />
-  <meta property="og:image" content="https://planejador-estudos-pro.pages.dev/banner.jpeg" />
+  <meta property="og:image" content="https://planejador-estudos-pro.pages.dev/banner.jpg" />
   <meta property="og:url" content="https://planejador-estudos-pro.pages.dev/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -511,7 +511,7 @@
 
         <p>
           Aplicação web em Python e Streamlit que une Pomodoro persistente, revisão espaçada,
-          metas semanais e indicadores em Plotly — gerando bases estruturadas para Power BI, Excel e Python.
+          Caderno de Erros, metas semanais e indicadores em Plotly — gerando bases estruturadas para Power BI, Excel e Python.
         </p>
 
         <div class="hero-actions">
@@ -582,6 +582,15 @@
           </article>
 
           <article class="card">
+            <div class="card-icon">❌</div>
+            <h3>Caderno de Erros & Revisão Ativa</h3>
+            <p>
+              Registro de questões erradas por disciplina e causa do erro, com filtros rápidos,
+              cartões estilo flashcard e acompanhamento de itens pendentes ou dominados.
+            </p>
+          </article>
+
+          <article class="card">
             <div class="card-icon">🔥</div>
             <h3>Ofensiva e Metas Semanais</h3>
             <p>
@@ -603,8 +612,8 @@
             <div class="card-icon">📊</div>
             <h3>Painel de Indicadores (KPIs)</h3>
             <p>
-              Gráficos interativos em Plotly exibindo distribuição de horas por disciplina,
-              modalidades de estudo, foco médio e evolução diária.
+              Gráficos interativos em Plotly exibindo horas por disciplina, modalidades de estudo,
+              evolução diária e ranking das principais causas de erro.
             </p>
           </article>
 
@@ -613,7 +622,7 @@
             <h3>Editor Interativo & Backup BI</h3>
             <p>
               Edição direta das sessões com recálculo automático de horas e taxa de acerto, além de
-              exportação e restauração em <code>.xlsx</code> e <code>.csv</code>.
+              exportação e restauração em <code>.xlsx</code> consolidado (Sessões, Metas e Erros) e <code>.csv</code>.
             </p>
           </article>
         </div>
@@ -628,7 +637,7 @@
           <h2>Teste direto no navegador</h2>
           <p>
             Abra a barra lateral dentro do app e clique em <strong>🧪 Carregar Dados Demo</strong>
-            para explorar gráficos, metas e alertas preenchidos em segundos.
+            para explorar gráficos, metas, alertas e o Caderno de Erros preenchidos em segundos.
           </p>
         </div>
 
@@ -676,10 +685,10 @@
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">Decisões de Engenharia</span>
-          <h2>Privacidade, resiliência e integridade de dados</h2>
+          <h2>Privacidade, modularidade e integridade de dados</h2>
           <p>
-            Refatorado para rodar na nuvem atendendo múltiplos visitantes simultâneos sem vazamento
-            de dados nem quebras de interface.
+            Estruturado em módulos (<code>src/</code>) para rodar na nuvem atendendo múltiplos
+            visitantes simultâneos sem vazamento de dados nem quebras de interface.
           </p>
         </div>
 
@@ -699,17 +708,17 @@
             </p>
           </div>
           <div class="arch-item">
-            <strong>🛡️ Sanitização e Recálculo</strong>
+            <strong>🧩 Arquitetura Modular (src/)</strong>
             <p>
-              Validação automática de URLs, geração de IDs únicos via <code>uuid</code> e recálculo
-              de colunas derivadas após edições na tabela.
+              Separação de responsabilidades por módulo (como <code>src/caderno_erros.py</code>),
+              com validação de URLs, IDs via <code>uuid</code> e recálculo automático.
             </p>
           </div>
           <div class="arch-item">
             <strong>💾 Backup Portátil (.xlsx / .csv)</strong>
             <p>
-              Sem criação de arquivos ocultos no disco do usuário: o histórico é exportado em
-              memória e restaurado quando desejado.
+              Sem criação de arquivos ocultos no disco do usuário: o histórico consolidado (3 abas)
+              é exportado em memória e restaurado quando desejado.
             </p>
           </div>
         </div>

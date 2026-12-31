@@ -9,6 +9,13 @@ import plotly.express as px
 import streamlit as st
 import streamlit.components.v1 as components
 
+from src.caderno_erros import (
+    COLUNAS_ERROS,
+    gerar_erros_demo,
+    inicializar_erros,
+    renderizar_caderno_erros,
+)
+
 # ==========================================
 # CONFIGURAÇÃO DA PÁGINA E CONSTANTES
 # ==========================================
@@ -282,6 +289,7 @@ def inicializar_estado_sessao():
         st.session_state["df_sessoes"] = criar_df_sessoes_vazio()
     if "df_metas" not in st.session_state:
         st.session_state["df_metas"] = criar_df_metas_vazio()
+    inicializar_erros()
 
 
 def gerar_dados_exemplo():
@@ -371,17 +379,21 @@ def gerar_dados_exemplo():
 
     st.session_state["df_metas"] = sanitizar_metas(metas_demo)
     st.session_state["df_sessoes"] = sanitizar_e_recalcular_sessoes(sessoes_demo)
+    st.session_state["df_erros"] = gerar_erros_demo(datetime.now(obter_fuso_br()))
 
 
 # ==========================================
 # EXPORTAÇÃO E MÉTRICAS
 # ==========================================
-def gerar_excel_em_memoria(df_sessoes: pd.DataFrame, df_metas: pd.DataFrame) -> bytes:
-    """Gera arquivo Excel (.xlsx) em memória com duas abas."""
+def gerar_excel_em_memoria(
+    df_sessoes: pd.DataFrame, df_metas: pd.DataFrame, df_erros: pd.DataFrame
+) -> bytes:
+    """Gera arquivo Excel (.xlsx) em memória com três abas."""
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         df_sessoes.to_excel(writer, sheet_name="Historico_Sessoes", index=False)
         df_metas.to_excel(writer, sheet_name="Planejamento_Metas", index=False)
+        df_erros.to_excel(writer, sheet_name="Caderno_Erros", index=False)
     return buffer.getvalue()
 
 
@@ -753,7 +765,7 @@ with st.sidebar:
     if st.button(
         "🧪 Carregar Dados Demo",
         width="stretch",
-        help="Carrega sessões e metas de exemplo para testar o app",
+        help="Carrega sessões, metas e erros de exemplo para testar o app",
     ):
         gerar_dados_exemplo()
         st.toast("Dados de exemplo carregados!")
@@ -762,10 +774,11 @@ with st.sidebar:
     if st.button(
         "🗑️ Limpar Sessão",
         width="stretch",
-        help="Zera metas e sessões da sessão atual",
+        help="Zera metas, sessões e caderno de erros da sessão atual",
     ):
         st.session_state["df_sessoes"] = criar_df_sessoes_vazio()
         st.session_state["df_metas"] = criar_df_metas_vazio()
+        st.session_state["df_erros"] = pd.DataFrame(columns=COLUNAS_ERROS)
         st.toast("Sessão limpa!")
         st.rerun()
 
@@ -783,6 +796,12 @@ with st.sidebar:
                 st.session_state["df_metas"] = sanitizar_metas(
                     pd.read_excel(xls, sheet_name="Planejamento_Metas")
                 )
+            if "Caderno_Erros" in xls.sheet_names:
+                df_erros_imp = pd.read_excel(xls, sheet_name="Caderno_Erros")
+                for col in COLUNAS_ERROS:
+                    if col not in df_erros_imp.columns:
+                        df_erros_imp[col] = ""
+                st.session_state["df_erros"] = df_erros_imp[COLUNAS_ERROS].fillna("")
             st.success("Backup restaurado com sucesso!")
             st.rerun()
         except Exception as e:
@@ -815,6 +834,7 @@ with st.sidebar:
 # ==========================================
 df_sessoes = st.session_state["df_sessoes"]
 df_metas = st.session_state["df_metas"]
+df_erros = st.session_state["df_erros"]
 
 streak_dias, horas_hoje, horas_semana_atual, data_inicio_semana = calcular_ofensiva_e_metricas_atuais(df_sessoes)
 meta_total_semanal = float(df_metas["Meta_Horas_Semanal"].sum()) if not df_metas.empty else 0.0
@@ -831,12 +851,13 @@ with col_s3:
     delta_meta = f"Meta: {meta_total_semanal:.1f}h" if meta_total_semanal > 0 else None
     st.metric("📅 Nesta Semana", f"{horas_semana_atual:.1f} h", delta=delta_meta, delta_color="off")
 
-tab_registro, tab_planejamento, tab_dashboard, tab_dados = st.tabs(
+tab_registro, tab_planejamento, tab_dashboard, tab_dados, tab_erros = st.tabs(
     [
         "⏱️ Estudar & Revisar",
         "🎯 Planejamento & Metas da Semana",
         "📊 Painel de Indicadores (KPIs)",
         "🗂️ Editor de Dados & Exportação",
+        "❌ Caderno de Erros",
     ]
 )
 
@@ -1258,6 +1279,25 @@ with tab_dashboard:
         )
         st.plotly_chart(fig_evol, width="stretch")
 
+    if not df_erros.empty:
+        st.divider()
+        df_causas = (
+            df_erros.groupby("Tipo_Erro", as_index=False)
+            .size()
+            .rename(columns={"size": "Quantidade"})
+            .sort_values("Quantidade", ascending=True)
+        )
+        fig_erros = px.bar(
+            df_causas,
+            x="Quantidade",
+            y="Tipo_Erro",
+            orientation="h",
+            title="❌ Principais Causas de Erro (Caderno de Erros)",
+            labels={"Quantidade": "Ocorrências", "Tipo_Erro": "Causa do Erro"},
+            text_auto=True,
+        )
+        st.plotly_chart(fig_erros, width="stretch")
+
 # ------------------------------------------
 # ABA 4: EDITOR DE DADOS & EXPORTAÇÃO
 # ------------------------------------------
@@ -1283,7 +1323,7 @@ with tab_dados:
         )
     with col_exp3:
         try:
-            excel_bytes = gerar_excel_em_memoria(df_sessoes, df_metas)
+            excel_bytes = gerar_excel_em_memoria(df_sessoes, df_metas, df_erros)
             st.download_button(
                 label="📊 Baixar Backup Consolidado (.xlsx)",
                 data=excel_bytes,
@@ -1319,3 +1359,14 @@ with tab_dados:
         st.session_state["df_sessoes"] = sanitizar_e_recalcular_sessoes(df_editado)
         st.toast("✅ Tabela atualizada e recalculada!")
         st.rerun()
+
+# ------------------------------------------
+# ABA 5: CADERNO DE ERROS
+# ------------------------------------------
+with tab_erros:
+    disciplinas_erros = (
+        sorted(df_metas["Disciplina"].dropna().unique().tolist())
+        if not df_metas.empty
+        else []
+    )
+    renderizar_caderno_erros(disciplinas_erros, datetime.now(obter_fuso_br()))
